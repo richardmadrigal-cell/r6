@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>February Calendar</title>
+  <style>
+    :root { --border:#e6e6e6; --text:#111; --muted:#666; --bg:#fff; --accent:#2563eb; }
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin: 0; background: #f7f7f7; color: var(--text); }
+    .wrap { max-width: 900px; margin: 40px auto; padding: 0 16px; }
+    .card { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 4px 14px rgba(0,0,0,.05); }
+    header { display:flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    h1 { font-size: 24px; margin: 0; }
+    .note { color: var(--muted); font-size: 14px; margin: 0; }
+
+    .grid { display:grid; grid-template-columns: repeat(7, 1fr); border:1px solid var(--border); border-radius: 12px; overflow:hidden; }
+    .dow { background:#fafafa; font-weight:600; color:#222; text-align:center; padding:10px 8px; border-bottom:1px solid var(--border); }
+    .cell { min-height: 92px; padding:10px; border-right:1px solid var(--border); border-bottom:1px solid var(--border); background:#fff; }
+    .cell:nth-child(7n) { border-right: none; } /* last column */
+    .num { font-weight:700; font-size: 14px; }
+    .muted { color: var(--muted); }
+    .today { outline: 2px solid var(--accent); outline-offset: -2px; background: #eff6ff; }
+    .event { margin-top: 8px; font-size: 12px; background:#f3f4f6; border:1px solid #e5e7eb; border-radius: 10px; padding:6px 8px; }
+    footer { margin-top: 14px; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <header>
+        <h1>February <span id="year"></span></h1>
+        <p class="note">A simple static calendar (auto-builds for the current year).</p>
+      </header>
+
+      <div class="grid" id="calendar">
+        <!-- Day-of-week header -->
+        <div class="dow">Sun</div><div class="dow">Mon</div><div class="dow">Tue</div>
+        <div class="dow">Wed</div><div class="dow">Thu</div><div class="dow">Fri</div><div class="dow">Sat</div>
+        <!-- Days get inserted here by JS -->
+      </div>
+
+      <footer>
+        Tip: edit the “events” section in the code to add notes to specific dates.
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    // Builds February calendar for the current year.
+    const now = new Date();
+    const YEAR = now.getFullYear();
+    document.getElementById("year").textContent = YEAR;
+
+    const monthIndex = 1; // February (0=Jan, 1=Feb, ...)
+    const firstDay = new Date(YEAR, monthIndex, 1);
+    const daysInMonth = new Date(YEAR, monthIndex + 1, 0).getDate();
+    const startDow = firstDay.getDay(); // 0=Sun
+
+    // Optional: add events by date number.
+    // Example: 14: "Valentine's Day"
+    const events = {
+      // 1: "Start strong 💪",
+      // 14: "Valentine's Day ❤️",
+      // 22: "Project milestone",
+    };
+
+    const cal = document.getElementById("calendar");
+
+    // Add blank cells before Feb 1 so it lines up with the correct day-of-week.
+    for (let i = 0; i < startDow; i++) {
+      const blank = document.createElement("div");
+      blank.className = "cell muted";
+      blank.innerHTML = "<div class='num'>&nbsp;</div>";
+      cal.appendChild(blank);
+    }
+
+    // Add day cells
+    for (let day = 1; day <= daysInMonth; day++) {
+      const cell = document.createElement("div");
+      const isToday =
+        now.getFullYear() === YEAR &&
+        now.getMonth() === monthIndex &&
+        now.getDate() === day;
+
+      cell.className = "cell" + (isToday ? " today" : "");
+      cell.innerHTML = `<div class="num">${day}</div>`;
+
+      if (events[day]) {
+        const ev = document.createElement("div");
+        ev.className = "event";
+        ev.textContent = events[day];
+        cell.appendChild(ev);
+      }
+
+      cal.appendChild(cell);
+    }
+
+    // Add trailing blanks to complete the final week row nicely (optional)
+    const totalCells = 7 + startDow + daysInMonth; // +7 for the dow header cells
+    const dayCellsOnly = startDow + daysInMonth;
+    const remainder = dayCellsOnly % 7;
+    const trailing = remainder === 0 ? 0 : (7 - remainder);
+
+    for (let i = 0; i < trailing; i++) {
+      const blank = document.createElement("div");
+      blank.className = "cell muted";
+      blank.innerHTML = "<div class='num'>&nbsp;</div>";
+      cal.appendChild(blank);
+    }
+  </script>
+</body>
+</html>
+
